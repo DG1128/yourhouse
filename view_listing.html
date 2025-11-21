@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Property Details</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-gray-100 font-sans">
+
+    <header class="bg-white shadow p-4">
+        <div class="max-w-6xl mx-auto flex justify-between">
+            <h1 class="text-2xl font-bold">Property Details</h1>
+            <a href="main_home.html"
+                class="px-4 py-2 bg-blue-500 text-white rounded shadow">Back</a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-4">
+
+        <!-- Top Title Section -->
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 id="v_title" class="text-3xl font-bold mb-2">Loading...</h2>
+            <p id="v_desc" class="text-gray-600"></p>
+
+            <p id="v_location" class="text-gray-500 mt-2">
+                <span class="font-semibold">Location:</span> —
+            </p>
+
+            <p class="text-2xl text-blue-600 font-bold mt-4">
+                ₹<span id="v_price">0</span> / month
+            </p>
+        </div>
+
+        <!-- Media Section -->
+        <div class="bg-white p-6 rounded-lg shadow mt-6">
+            <h3 class="text-xl font-bold mb-3">Photos</h3>
+
+            <div id="v_photos" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Images load here -->
+            </div>
+
+            <h3 class="text-xl font-bold mt-6 mb-3">Video</h3>
+            <video id="v_video" controls class="w-full rounded-lg shadow hidden"></video>
+        </div>
+
+        <!-- Property Information -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+
+            <!-- Left Column -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-xl font-bold mb-3">Property Details</h3>
+
+                <p><strong>Type:</strong> <span id="v_type"></span></p>
+                <p><strong>Bedrooms:</strong> <span id="v_bed"></span></p>
+                <p><strong>Bathrooms:</strong> <span id="v_bath"></span></p>
+                <p><strong>Square Feet:</strong> <span id="v_area"></span></p>
+                <p><strong>City:</strong> <span id="v_city"></span></p>
+                <p><strong>Area:</strong> <span id="v_localarea"></span></p>
+
+            </div>
+
+            <!-- Amenities -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-xl font-bold mb-3">Amenities & Features</h3>
+                <ul id="v_amenities" class="list-disc pl-5 text-gray-700"></ul>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        async function loadListing() {
+            const id = localStorage.getItem("selectedListingId");
+
+            if (!id) {
+                alert("No listing selected!");
+                window.location.href = "main_home.html";
+                return;
+            }
+
+            const res = await fetch(`http://localhost:8080/get-final-listing/${id}`);
+            const data = await res.json();
+
+            if (!data || !data.data) {
+                alert("Unable to load property!");
+                return;
+            }
+
+            const d = data.data; // step4 contains all final data
+
+            // Fill text
+            document.getElementById("v_title").textContent = d.property_title;
+            document.getElementById("v_desc").textContent = d.description;
+            document.getElementById("v_price").textContent = d.price;
+
+            document.getElementById("v_city").textContent = d.city;
+            document.getElementById("v_localarea").textContent = d.area;
+
+            document.getElementById("v_type").textContent = d.property_type;
+            document.getElementById("v_bed").textContent = d.bedrooms;
+            document.getElementById("v_bath").textContent = d.bathrooms;
+            document.getElementById("v_area").textContent = d.total_area;
+
+            document.getElementById("v_location").textContent =
+                `${d.city}, ${d.area}`;
+
+            // Photos
+            const container = document.getElementById("v_photos");
+            container.innerHTML = "";
+
+            ["image1", "image2", "image3", "image4"].forEach(img => {
+                if (d[img]) {
+                    container.innerHTML += `
+                        <img src="uploads/${d[img]}" 
+                             class="w-full h-40 object-cover rounded shadow">
+                    `;
+                }
+            });
+
+            // Video
+            if (d.video) {
+                let v = document.getElementById("v_video");
+                v.src = `uploads/${d.video}`;
+                v.classList.remove("hidden");
+            }
+
+            // Amenities
+            const am = document.getElementById("v_amenities");
+            am.innerHTML = "";
+
+            if (d.amenities) {
+                d.amenities.split(",").forEach(a => {
+                am.innerHTML += `<li>${a.trim()}</li>`;
+                });
+            }
+
+        }
+
+        loadListing();
+    </script>
+
+</body>
+</html>
